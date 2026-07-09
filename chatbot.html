@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Disaster Assistant - ResqHero Academy</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/chatbot.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <i class="fa-solid fa-shield-halved"></i>
+                <h2>ResqHero</h2>
+            </div>
+            <ul class="sidebar-menu">
+                <li class="sidebar-menu-item">
+                    <a href="/dashboard"><i class="fa-solid fa-house"></i> Dashboard</a>
+                </li>
+                <li class="sidebar-menu-item active">
+                    <a href="/chatbot"><i class="fa-solid fa-robot"></i> AI Assistant</a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="/drone"><i class="fa-solid fa-crosshairs"></i> Drone Monitor</a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="/analytics"><i class="fa-solid fa-chart-line"></i> Analytics</a>
+                </li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <button class="theme-toggle-btn" id="themeToggleBtn">
+                    <i class="fa-solid fa-moon"></i> <span>Dark Mode</span>
+                </button>
+                <div class="user-profile-snippet">
+                    <img src="https://api.dicebear.com/7.x/bottts/svg?seed={{ student.username }}" alt="Avatar" class="user-avatar-small">
+                    <div class="user-info-text">
+                        <span class="user-name-snippet">{{ student.name }}</span>
+                        <span class="user-xp-snippet">{{ student.xp }} XP</span>
+                    </div>
+                </div>
+                <li class="sidebar-menu-item" style="list-style:none;">
+                    <a href="/logout" style="color: var(--danger);"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+                </li>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="main-content chat-main-override">
+            <div class="chat-container glass-panel">
+                <!-- Chat Header -->
+                <div class="chat-header">
+                    <div class="chat-bot-profile">
+                        <div class="bot-avatar">
+                            <i class="fa-solid fa-robot"></i>
+                        </div>
+                        <div>
+                            <h3>SafetyBot AI</h3>
+                            <p><span class="online-indicator"></span> Active Safety Counselor</p>
+                        </div>
+                    </div>
+                    <div class="chat-actions">
+                        <button class="chat-action-btn" onclick="clearChatHistory()" title="Clear Chat History"><i class="fa-solid fa-trash-can"></i></button>
+                    </div>
+                </div>
+
+                <!-- Message Body Container -->
+                <div class="chat-body" id="chatBody">
+                    <!-- Default Greeting if history is empty -->
+                    {% if chat_history|length == 0 %}
+                        <div class="chat-bubble bot">
+                            <div class="bubble-avatar"><i class="fa-solid fa-robot"></i></div>
+                            <div class="bubble-content">
+                                <p>Hello Cadet! I am SafetyBot AI, your disaster safety assistant. Ask me anything about earthquakes, floods, fires, cyclones, or emergency contacts. How can I guide you today?</p>
+                                <span class="bubble-time">Just now</span>
+                            </div>
+                        </div>
+                    {% else %}
+                        {% for chat in chat_history %}
+                            <div class="chat-bubble {{ chat.sender }}">
+                                <div class="bubble-avatar">
+                                    {% if chat.sender == 'user' %}
+                                        <i class="fa-solid fa-user"></i>
+                                    {% else %}
+                                        <i class="fa-solid fa-robot"></i>
+                                    {% endif %}
+                                </div>
+                                <div class="bubble-content">
+                                    <p>{{ chat.message }}</p>
+                                    <span class="bubble-time">{{ chat.timestamp }}</span>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                    
+                    <!-- Typing Indicator -->
+                    <div class="chat-bubble bot hidden" id="typingBubble">
+                        <div class="bubble-avatar"><i class="fa-solid fa-robot"></i></div>
+                        <div class="bubble-content">
+                            <div class="typing-indicator">
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick suggestion chips drawer -->
+                <div class="quick-chips-drawer">
+                    <button class="chip-btn" onclick="sendSuggestion('What should I do during an earthquake?')">Earthquake Protocol</button>
+                    <button class="chip-btn" onclick="sendSuggestion('What should I do during a flood?')">Flood Evacuations</button>
+                    <button class="chip-btn" onclick="sendSuggestion('How to use a fire extinguisher?')">Fire PASS Rule</button>
+                    <button class="chip-btn" onclick="sendSuggestion('What is the emergency number to dial?')">Emergency Contacts</button>
+                </div>
+
+                <!-- Input Controller -->
+                <div class="chat-input-bar">
+                    <input type="text" id="chatInputField" placeholder="Type safety question e.g. 'What is Richter scale?'..." autocomplete="off">
+                    <button class="btn-primary send-msg-btn" id="sendMsgBtn">
+                        Send <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/chatbot.js') }}"></script>
+</body>
+</html>

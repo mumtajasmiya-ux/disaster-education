@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assessment Results - ResqHero Academy</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .result-container {
+            max-width: 650px;
+            margin: 40px auto;
+            text-align: center;
+            padding: 50px 40px;
+            position: relative;
+        }
+
+        .result-trophy {
+            font-size: 72px;
+            margin-bottom: 24px;
+            background: linear-gradient(135deg, #f1c40f, #f39c12);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: pulse Trophy 1.5s infinite alternate;
+        }
+
+        @keyframes Trophy {
+            from { transform: scale(1); }
+            to { transform: scale(1.08); }
+        }
+
+        .score-circle {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            border: 6px solid var(--primary);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 36px;
+            font-weight: 800;
+            margin: 0 auto 30px auto;
+            background: rgba(37, 99, 235, 0.05);
+            box-shadow: 0 0 20px rgba(37, 99, 235, 0.1);
+        }
+
+        .level-badge {
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 16px;
+            font-weight: 700;
+            display: inline-block;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .level-Excellent { background: rgba(16, 185, 129, 0.15); color: var(--success); }
+        .level-Good { background: rgba(59, 130, 246, 0.15); color: var(--primary); }
+        .level-Average { background: rgba(245, 158, 11, 0.15); color: var(--warning); }
+        .level-Needs { background: rgba(239, 68, 68, 0.15); color: var(--danger); }
+
+        .result-desc {
+            font-size: 16px;
+            line-height: 1.6;
+            color: var(--text-secondary);
+            margin-bottom: 30px;
+        }
+
+        .badge-unlock-alert {
+            padding: 20px;
+            background: rgba(139, 92, 246, 0.08);
+            border: 1px dashed rgba(139, 92, 246, 0.3);
+            border-radius: 16px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+        }
+
+        .confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 999;
+        }
+    </style>
+</head>
+<body>
+    <canvas class="confetti-canvas" id="confettiCanvas"></canvas>
+
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <i class="fa-solid fa-shield-halved"></i>
+                <h2>ResqHero</h2>
+            </div>
+            <ul class="sidebar-menu">
+                <li class="sidebar-menu-item">
+                    <a href="/dashboard"><i class="fa-solid fa-house"></i> Dashboard</a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="/chatbot"><i class="fa-solid fa-robot"></i> AI Assistant</a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="/drone"><i class="fa-solid fa-crosshairs"></i> Drone Monitor</a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="/analytics"><i class="fa-solid fa-chart-line"></i> Analytics</a>
+                </li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <button class="theme-toggle-btn" id="themeToggleBtn">
+                    <i class="fa-solid fa-moon"></i> <span>Dark Mode</span>
+                </button>
+                <div class="user-profile-snippet">
+                    <img src="https://api.dicebear.com/7.x/bottts/svg?seed={{ student.username }}" alt="Avatar" class="user-avatar-small">
+                    <div class="user-info-text">
+                        <span class="user-name-snippet">{{ student.name }}</span>
+                        <span class="user-xp-snippet">{{ student.xp }} XP</span>
+                    </div>
+                </div>
+                <li class="sidebar-menu-item" style="list-style:none;">
+                    <a href="/logout" style="color: var(--danger);"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+                </li>
+            </div>
+        </aside>
+
+        <!-- Main View -->
+        <main class="main-content">
+            <div class="glass-panel result-container">
+                <div class="result-trophy">
+                    {% if performance == 'Excellent' or performance == 'Good' %}
+                        <i class="fa-solid fa-trophy"></i>
+                    {% else %}
+                        <i class="fa-solid fa-triangle-exclamation" style="color: var(--warning); background:none; -webkit-text-fill-color: initial;"></i>
+                    {% endif %}
+                </div>
+
+                <h2>Assessment Complete!</h2>
+                <p style="color: var(--text-light); margin-bottom: 20px; font-weight: 500;">Module: {{ disaster_type.title() }} Safety</p>
+
+                <div class="score-circle" id="scoreCircle">
+                    {{ score }} / 10
+                </div>
+
+                <div class="level-badge level-{{ performance.split()[0] }}">
+                    {{ performance }}
+                </div>
+
+                <p class="result-desc">
+                    {% if performance == 'Excellent' %}
+                        Outstanding work Cadet! You scored perfectly. You possess advanced knowledge on mitigating these hazards.
+                    {% elif performance == 'Good' %}
+                        Great job Cadet! You answered most questions correctly and are ready for field evacuations.
+                    {% elif performance == 'Average' %}
+                        Average score. You passed the test, but reviewing the material will help you prepare better for emergency scenarios.
+                    {% else %}
+                        Review suggested. You need to read the instructions and causes page again before attempting rescue tasks.
+                    {% endif %}
+                </p>
+
+                <!-- XP Reward and Badge Unlocked notices -->
+                {% if xp_gain > 0 %}
+                    <div class="badge-unlock-alert">
+                        <i class="fa-solid fa-award" style="font-size: 32px; color: var(--accent); animation: bounce 1s infinite alternate;"></i>
+                        <div style="text-align: left;">
+                            <h4 style="font-weight: 700; color: var(--text-primary);">Achievements Unlocked!</h4>
+                            <p style="font-size: 13px; color: var(--text-secondary);">Earned <b>+{{ xp_gain }} XP</b>. Check your dashboard badges!</p>
+                        </div>
+                    </div>
+                {% endif %}
+
+                <!-- Options -->
+                <div style="display: flex; gap: 16px; justify-content: center;">
+                    <a href="/dashboard" class="btn-primary"><i class="fa-solid fa-house"></i> Home Dashboard</a>
+                    <a href="/disasters/{{ disaster_type.title() }}/exploration" class="btn-secondary"><i class="fa-solid fa-arrows-rotate"></i> Study Again</a>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+    <script>
+        // Custom canvas-based confetti particles emitter
+        const canvas = document.getElementById('confettiCanvas');
+        if (canvas) {
+            const ctx = canvas.getContext('2d');
+            let width = canvas.width = window.innerWidth;
+            let height = canvas.height = window.innerHeight;
+            const colors = ['#f1c40f', '#e74c3c', '#3498db', '#2ecc71', '#9b59b6'];
+            const particles = [];
+
+            window.addEventListener('resize', () => {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            });
+
+            class Particle {
+                constructor() {
+                    this.x = Math.random() * width;
+                    this.y = Math.random() * -height - 20;
+                    this.size = Math.random() * 8 + 6;
+                    this.speedY = Math.random() * 4 + 3;
+                    this.speedX = Math.random() * 2 - 1;
+                    this.color = colors[Math.floor(Math.random() * colors.length)];
+                    this.rotation = Math.random() * 360;
+                    this.rotSpeed = Math.random() * 4 - 2;
+                }
+
+                update() {
+                    this.y += this.speedY;
+                    this.x += this.speedX;
+                    this.rotation += this.rotSpeed;
+                }
+
+                draw() {
+                    ctx.save();
+                    ctx.translate(this.x, this.y);
+                    ctx.rotate(this.rotation * Math.PI / 180);
+                    ctx.fillStyle = this.color;
+                    ctx.fillRect(-this.size/2, -this.size/2, this.size, this.size);
+                    ctx.restore();
+                }
+            }
+
+            // Only trigger confetti if score is Good or Excellent (score >= 7)
+            const performance = "{{ performance }}";
+            if (performance === 'Excellent' || performance === 'Good') {
+                for (let i = 0; i < 150; i++) {
+                    particles.push(new Particle());
+                }
+
+                function animate() {
+                    ctx.clearRect(0, 0, width, height);
+                    let active = false;
+                    
+                    particles.forEach(p => {
+                        p.update();
+                        p.draw();
+                        if (p.y < height) active = true;
+                    });
+
+                    if (active) {
+                        requestAnimationFrame(animate);
+                    } else {
+                        ctx.clearRect(0, 0, width, height);
+                    }
+                }
+                
+                // Synthesizer beep success tone
+                setTimeout(() => {
+                    animate();
+                    playSuccessBeep();
+                }, 400);
+            }
+            
+            function playSuccessBeep() {
+                try {
+                    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+                    osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.15); // E5
+                    osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.3); // G5
+                    osc.frequency.setValueAtTime(1046.50, audioCtx.currentTime + 0.45); // C6
+                    
+                    gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.9);
+                    
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.9);
+                } catch(e) {}
+            }
+        }
+    </script>
+</body>
+</html>

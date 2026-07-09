@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Concept Development - {{ disaster.name }} Safety</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .concept-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 30px;
+            perspective: 1000px; /* Essential for 3D flip card effect */
+            margin-bottom: 40px;
+        }
+
+        /* 3D Flip Card Layout */
+        .flip-card {
+            height: 350px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+
+        .flip-card.flipped .flip-card-inner,
+        .flip-card:hover .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 16px;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .card-front {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow);
+            color: var(--text-primary);
+        }
+
+        .card-back {
+            background: var(--primary-gradient);
+            color: #ffffff;
+            transform: rotateY(180deg);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .concept-icon {
+            font-size: 50px;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .card-back .concept-icon {
+            background: none;
+            -webkit-text-fill-color: initial;
+            color: #ffffff;
+        }
+
+        .card-front h3 {
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .card-front p {
+            font-size: 14px;
+            color: var(--text-light);
+        }
+
+        .card-back h3 {
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .card-back p {
+            font-size: 15px;
+            line-height: 1.6;
+            color: #e2e8f0;
+        }
+
+        .flip-hint {
+            font-size: 12px;
+            color: var(--primary);
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .navigation-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <i class="fa-solid fa-shield-halved"></i>
+                <h2>ResqHero</h2>
+            </div>
+            <ul class="sidebar-menu">
+                <li class="sidebar-menu-item">
+                    <a href="/dashboard"><i class="fa-solid fa-house"></i> Dashboard</a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="/chatbot"><i class="fa-solid fa-robot"></i> AI Assistant</a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="/drone"><i class="fa-solid fa-crosshairs"></i> Drone Monitor</a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="/analytics"><i class="fa-solid fa-chart-line"></i> Analytics</a>
+                </li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <button class="theme-toggle-btn" id="themeToggleBtn">
+                    <i class="fa-solid fa-moon"></i> <span>Dark Mode</span>
+                </button>
+                <div class="user-profile-snippet">
+                    <img src="https://api.dicebear.com/7.x/bottts/svg?seed={{ student.username }}" alt="Avatar" class="user-avatar-small">
+                    <div class="user-info-text">
+                        <span class="user-name-snippet">{{ student.name }}</span>
+                        <span class="user-xp-snippet">{{ student.xp }} XP</span>
+                    </div>
+                </div>
+                <li class="sidebar-menu-item" style="list-style:none;">
+                    <a href="/logout" style="color: var(--danger);"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+                </li>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Learning Model Navigation Tabs -->
+            <div class="e-model-tabs">
+                <div class="e-tab" onclick="location.href='/disasters/{{ disaster_key }}/exploration'">1. Exploration</div>
+                <div class="e-tab active">2. Concept Development</div>
+                <div class="e-tab" onclick="location.href='/disasters/{{ disaster_key }}/simulation'">3. Application (Simulation)</div>
+                <div class="e-tab" onclick="location.href='/disasters/{{ disaster_key }}/quiz'">4. Quiz Assessment</div>
+            </div>
+
+            <!-- Page Headers -->
+            <header class="top-navbar" style="padding: 0; margin-bottom: 10px;">
+                <div class="welcome-msg">
+                    <span style="font-weight: 700; color: var(--primary); text-transform: uppercase; font-size: 12px; letter-spacing: 1px;">Phase 2: Concept Development</span>
+                    <h1>Flip and Learn Key Concepts</h1>
+                    <p>Tap each training card below to flip it and unlock essential disaster science facts and safety metrics.</p>
+                </div>
+            </header>
+
+            <!-- Cards Grid -->
+            <div class="concept-cards-grid">
+                {% for card in disaster.concepts %}
+                    <div class="flip-card" onclick="speakCard('{{ card.title }}', '{{ card.desc }}')">
+                        <div class="flip-card-inner">
+                            <!-- Card Front -->
+                            <div class="card-front">
+                                <div class="concept-icon">
+                                    <i class="fa-solid {{ card.icon }}"></i>
+                                </div>
+                                <h3>{{ card.title }}</h3>
+                                <p>{{ card.subtitle }}</p>
+                                <div class="flip-hint">
+                                    <i class="fa-solid fa-arrows-rotate"></i> Hover or Tap to Flip
+                                </div>
+                            </div>
+                            <!-- Card Back -->
+                            <div class="card-back">
+                                <div class="concept-icon">
+                                    <i class="fa-solid {{ card.icon }}"></i>
+                                </div>
+                                <h3>{{ card.title }}</h3>
+                                <p>{{ card.desc }}</p>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <!-- Navigation Row -->
+            <div class="navigation-row">
+                <button class="btn-secondary" onclick="location.href='/disasters/{{ disaster_key }}/exploration'">
+                    <i class="fa-solid fa-arrow-left"></i> Exploration Phase
+                </button>
+                <button class="btn-primary" onclick="updateAndNavigate()">
+                    Enter Simulation <i class="fa-solid fa-gamepad"></i>
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+    <script>
+        // Speaking a flipped concept aloud
+        let synth = window.speechSynthesis;
+        let activeUtterance = null;
+
+        function speakCard(title, description) {
+            // Cancel current reading if any
+            if (synth.speaking) {
+                synth.cancel();
+            }
+            activeUtterance = new SpeechSynthesisUtterance(`${title}: ${description}`);
+            activeUtterance.rate = 1.05;
+            activeUtterance.pitch = 1.15;
+            synth.speak(activeUtterance);
+        }
+
+        // Update progress asynchronously and navigate
+        function updateAndNavigate() {
+            // Cancel TTS on leave
+            if (synth.speaking) {
+                synth.cancel();
+            }
+            fetch('/api/update_progress', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ disaster: "{{ disaster_key }}", progress: 2 })
+            }).then(() => {
+                location.href = "/disasters/{{ disaster_key }}/simulation";
+            });
+        }
+    </script>
+</body>
+</html>

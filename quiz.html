@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Disaster Quiz - {{ disaster.name }} Safety</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/quiz.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <i class="fa-solid fa-shield-halved"></i>
+                <h2>ResqHero</h2>
+            </div>
+            <ul class="sidebar-menu">
+                <li class="sidebar-menu-item">
+                    <a href="/dashboard"><i class="fa-solid fa-house"></i> Dashboard</a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="/chatbot"><i class="fa-solid fa-robot"></i> AI Assistant</a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="/drone"><i class="fa-solid fa-crosshairs"></i> Drone Monitor</a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="/analytics"><i class="fa-solid fa-chart-line"></i> Analytics</a>
+                </li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <button class="theme-toggle-btn" id="themeToggleBtn">
+                    <i class="fa-solid fa-moon"></i> <span>Dark Mode</span>
+                </button>
+                <div class="user-profile-snippet">
+                    <img src="https://api.dicebear.com/7.x/bottts/svg?seed={{ student.username }}" alt="Avatar" class="user-avatar-small">
+                    <div class="user-info-text">
+                        <span class="user-name-snippet">{{ student.name }}</span>
+                        <span class="user-xp-snippet">{{ student.xp }} XP</span>
+                    </div>
+                </div>
+                <li class="sidebar-menu-item" style="list-style:none;">
+                    <a href="/logout" style="color: var(--danger);"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+                </li>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="main-content">
+            <!-- Learning Model Navigation Tabs -->
+            <div class="e-model-tabs">
+                <div class="e-tab" onclick="location.href='/disasters/{{ disaster_key }}/exploration'">1. Exploration</div>
+                <div class="e-tab" onclick="location.href='/disasters/{{ disaster_key }}/development'">2. Concept Development</div>
+                <div class="e-tab" onclick="location.href='/disasters/{{ disaster_key }}/simulation'">3. Application (Simulation)</div>
+                <div class="e-tab active">4. Quiz Assessment</div>
+            </div>
+
+            <!-- Page Headers -->
+            <header class="top-navbar" style="padding: 0; margin-bottom: 10px;">
+                <div class="welcome-msg">
+                    <span style="font-weight: 700; color: var(--primary); text-transform: uppercase; font-size: 12px; letter-spacing: 1px;">Phase 4: Assessment</span>
+                    <h1>{{ disaster.name }} Academy Quiz</h1>
+                    <p>Answer 10 multiple-choice questions to evaluate your preparedness rating and earn achievements.</p>
+                </div>
+            </header>
+
+            <form id="quizForm" action="/quiz/submit" method="POST">
+                <input type="hidden" name="disaster_type" value="{{ disaster_key }}">
+                
+                <div class="quiz-split-container">
+                    <!-- Left Column: Current Question Card -->
+                    <div class="glass-panel quiz-question-column">
+                        <div class="quiz-header-bar">
+                            <span class="question-counter-label" id="currentQCounter">Question 1 of 10</span>
+                            <div class="timer-badge" id="quizTimerBox"><i class="fa-solid fa-clock"></i> <span id="quizCountdown">05:00</span></div>
+                        </div>
+
+                        <!-- Questions Stack -->
+                        {% for q in disaster.quiz %}
+                            {% set outer_loop = loop %}
+                            <div class="question-container-box {% if not loop.first %}hidden{% endif %}" id="q-box-{{ loop.index0 }}" data-idx="{{ loop.index0 }}">
+                                <h3 class="quiz-question-title">{{ loop.index }}. {{ q.question }}</h3>
+                                <div class="quiz-options-group">
+                                    {% for option in q.options %}
+                                        <label class="quiz-option-label">
+                                            <input type="radio" name="q_{{ outer_loop.index0 }}" value="{{ option }}" onclick="markAnswered({{ outer_loop.index0 }})">
+                                            <span class="option-marker">{{ ['A', 'B', 'C', 'D'][loop.index0] }}</span>
+                                            <span class="option-text">{{ option }}</span>
+                                        </label>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% endfor %}
+
+                        <!-- Navigation Drawer Controls -->
+                        <div class="quiz-nav-row">
+                            <button type="button" class="btn-secondary" id="prevQBtn" disabled><i class="fa-solid fa-arrow-left"></i> Previous</button>
+                            <button type="button" class="btn-primary" id="nextQBtn">Next <i class="fa-solid fa-arrow-right"></i></button>
+                            <button type="submit" class="btn-primary hidden" id="submitQuizBtn" style="background: var(--success); box-shadow: 0 4px 15px rgba(16, 185, 129, 0.2);"><i class="fa-solid fa-cloud-arrow-up"></i> Submit Quiz</button>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Navigation Grid & Summary -->
+                    <div class="glass-panel quiz-sidebar-column">
+                        <h3>Assessment Navigation</h3>
+                        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 20px;">Click grid numbers below to review your answers.</p>
+                        
+                        <div class="question-numbers-grid">
+                            {% for i in range(10) %}
+                                <div class="q-grid-num {% if loop.first %}active{% endif %}" id="q-grid-{{ i }}" onclick="jumpToQuestion({{ i }})">
+                                    {{ i + 1 }}
+                                </div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="progress-details-list">
+                            <div class="detail-item">
+                                <span class="detail-label">Status</span>
+                                <span class="detail-val" id="quizAnswersStatus">0/10 Answered</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Disaster Target</span>
+                                <span class="detail-val" style="color: var(--primary); font-weight: 700;">{{ disaster.name }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </main>
+    </div>
+
+    <!-- Inject questions json structure -->
+    <script>
+        const totalQuestionsCount = 10;
+    </script>
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/quiz.js') }}"></script>
+</body>
+</html>

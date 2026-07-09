@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Academy Dashboard - ResqHero Academy</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="spinner"></div>
+        <div class="loading-text">Loading Dashboard Data...</div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <i class="fa-solid fa-shield-halved"></i>
+                <h2>ResqHero</h2>
+            </div>
+            <ul class="sidebar-menu">
+                <li class="sidebar-menu-item active">
+                    <a href="/dashboard"><i class="fa-solid fa-house"></i> Dashboard</a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="/chatbot"><i class="fa-solid fa-robot"></i> AI Assistant</a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="/drone"><i class="fa-solid fa-crosshairs"></i> Drone Monitor</a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="/analytics"><i class="fa-solid fa-chart-line"></i> Analytics</a>
+                </li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <!-- Theme Toggle -->
+                <button class="theme-toggle-btn" id="themeToggleBtn">
+                    <i class="fa-solid fa-moon"></i> <span>Dark Mode</span>
+                </button>
+                
+                <!-- Student Profile Snippet -->
+                <div class="user-profile-snippet">
+                    <img src="https://api.dicebear.com/7.x/bottts/svg?seed={{ student.username }}" alt="Avatar" class="user-avatar-small">
+                    <div class="user-info-text">
+                        <span class="user-name-snippet">{{ student.name }}</span>
+                        <span class="user-xp-snippet">{{ student.xp }} XP • {{ student.grade }}</span>
+                    </div>
+                </div>
+                
+                <li class="sidebar-menu-item" style="list-style:none;">
+                    <a href="/logout" style="color: var(--danger);"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+                </li>
+            </div>
+        </aside>
+
+        <!-- Main Dashboard View -->
+        <main class="main-content">
+            <!-- Top Banner Header -->
+            <header class="top-navbar">
+                <div class="sidebar-toggle-mobile" id="mobileSidebarToggle">
+                    <i class="fa-solid fa-bars"></i>
+                </div>
+                <div class="welcome-msg">
+                    <h1>Welcome Cadet, {{ student.name }}!</h1>
+                    <p>Safety training is in progress. Complete modules to earn certificates.</p>
+                </div>
+                <div class="top-nav-actions">
+                    <div class="alert-bell" id="triggerAlertPanel" title="System Safety Alerts">
+                        <i class="fa-solid fa-bell"></i>
+                        <span class="alert-badge"></span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Alerts Banner Ticker -->
+            <div class="alerts-ticker-container glass-panel" id="alertsTicker">
+                <div class="ticker-label"><i class="fa-solid fa-triangle-exclamation"></i> Live Warnings:</div>
+                <div class="ticker-content">
+                    <div class="ticker-scroll" id="tickerItems">
+                        <span>🌧️ Heavy Rain Alert: Flooding forecast in Coastal Districts. Stay tuned.</span>
+                        <span>🌀 Cyclone Warning: High winds expected within 48 hours. Secure loose items.</span>
+                        <span>🔥 Fire Risk: High dry winds increase forest fire vulnerability.</span>
+                        <span>🌋 Seismic Activity: Minor tremors recorded in North Eastern zones.</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Overview Cards Grid -->
+            <section class="dashboard-stats-grid">
+                <div class="stat-card glass-panel">
+                    <div class="stat-icon" style="background: rgba(37, 99, 235, 0.1); color: var(--primary);">
+                        <i class="fa-solid fa-bolt"></i>
+                    </div>
+                    <div class="stat-data">
+                        <h3>{{ student.xp }}</h3>
+                        <p>Total XP Earned</p>
+                    </div>
+                </div>
+
+                <div class="stat-card glass-panel">
+                    <div class="stat-icon" style="background: rgba(16, 185, 129, 0.1); color: var(--success);">
+                        <i class="fa-solid fa-shield-heart"></i>
+                    </div>
+                    <div class="stat-data">
+                        <h3>{{ analytics.preparedness_percentage }}%</h3>
+                        <p>Preparedness Rating</p>
+                    </div>
+                    <div class="stat-progress-bar">
+                        <div class="progress-fill" style="width: {{ analytics.preparedness_percentage }}%; background: var(--success);"></div>
+                    </div>
+                </div>
+
+                <div class="stat-card glass-panel">
+                    <div class="stat-icon" style="background: rgba(139, 92, 246, 0.1); color: var(--accent);">
+                        <i class="fa-solid fa-award"></i>
+                    </div>
+                    <div class="stat-data">
+                        <h3>{{ badges|length }}</h3>
+                        <p>Badges Unlocked</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Main Dashboard Body (Disasters Grid & Leaderboard Split) -->
+            <div class="dashboard-body-split">
+                <!-- Disasters Modules List -->
+                <div class="modules-column">
+                    <h2 class="section-title">Disaster Training Modules</h2>
+                    <div class="disaster-modules-grid">
+                        <!-- Earthquake Card -->
+                        <div class="disaster-card glass-panel">
+                            <div class="disaster-header">
+                                <i class="fa-solid fa-house-crack earthquake-icon"></i>
+                                <span class="module-status badge-level-{{ analytics.earthquake_progress }}">
+                                    {% if analytics.earthquake_progress == 0 %} Not Started
+                                    {% elif analytics.earthquake_progress == 4 %} Completed
+                                    {% else %} In Progress
+                                    {% endif %}
+                                </span>
+                            </div>
+                            <h3>Earthquake Safety</h3>
+                            <p>Learn the drop, cover, and hold on techniques. Prepare for ground shaking tremors.</p>
+                            <div class="module-progress">
+                                <div class="progress-bar-container">
+                                    <div class="progress-bar-fill" style="width: {{ (analytics.earthquake_progress / 4 * 100)|int }}%;"></div>
+                                </div>
+                                <span>{{ (analytics.earthquake_progress / 4 * 100)|int }}% Done</span>
+                            </div>
+                            <a href="/disasters/Earthquake" class="btn-primary start-module-btn">
+                                {% if analytics.earthquake_progress == 0 %}Start Module{% else %}Resume Module{% endif %}
+                                <i class="fa-solid fa-play"></i>
+                            </a>
+                        </div>
+
+                        <!-- Flood Card -->
+                        <div class="disaster-card glass-panel">
+                            <div class="disaster-header">
+                                <i class="fa-solid fa-house-tsunami flood-icon"></i>
+                                <span class="module-status badge-level-{{ analytics.flood_progress }}">
+                                    {% if analytics.flood_progress == 0 %} Not Started
+                                    {% elif analytics.flood_progress == 4 %} Completed
+                                    {% else %} In Progress
+                                    {% endif %}
+                                </span>
+                            </div>
+                            <h3>Flood Safety</h3>
+                            <p>Understand flash floods, evacuations, safe routes, and post-flood hygiene rules.</p>
+                            <div class="module-progress">
+                                <div class="progress-bar-container">
+                                    <div class="progress-bar-fill" style="width: {{ (analytics.flood_progress / 4 * 100)|int }}%;"></div>
+                                </div>
+                                <span>{{ (analytics.flood_progress / 4 * 100)|int }}% Done</span>
+                            </div>
+                            <a href="/disasters/Flood" class="btn-primary start-module-btn">
+                                {% if analytics.flood_progress == 0 %}Start Module{% else %}Resume Module{% endif %}
+                                <i class="fa-solid fa-play"></i>
+                            </a>
+                        </div>
+
+                        <!-- Fire Accident Card -->
+                        <div class="disaster-card glass-panel">
+                            <div class="disaster-header">
+                                <i class="fa-solid fa-fire fire-icon"></i>
+                                <span class="module-status badge-level-{{ analytics.fire_progress }}">
+                                    {% if analytics.fire_progress == 0 %} Not Started
+                                    {% elif analytics.fire_progress == 4 %} Completed
+                                    {% else %} In Progress
+                                    {% endif %}
+                                </span>
+                            </div>
+                            <h3>Fire Safety</h3>
+                            <p>Escape plans, smoke safety (stop, drop, roll), and how to deploy fire extinguishers.</p>
+                            <div class="module-progress">
+                                <div class="progress-bar-container">
+                                    <div class="progress-bar-fill" style="width: {{ (analytics.fire_progress / 4 * 100)|int }}%;"></div>
+                                </div>
+                                <span>{{ (analytics.fire_progress / 4 * 100)|int }}% Done</span>
+                            </div>
+                            <a href="/disasters/Fire" class="btn-primary start-module-btn">
+                                {% if analytics.fire_progress == 0 %}Start Module{% else %}Resume Module{% endif %}
+                                <i class="fa-solid fa-play"></i>
+                            </a>
+                        </div>
+
+                        <!-- Cyclone Card -->
+                        <div class="disaster-card glass-panel">
+                            <div class="disaster-header">
+                                <i class="fa-solid fa-tornado cyclone-icon"></i>
+                                <span class="module-status badge-level-{{ analytics.cyclone_progress }}">
+                                    {% if analytics.cyclone_progress == 0 %} Not Started
+                                    {% elif analytics.cyclone_progress == 4 %} Completed
+                                    {% else %} In Progress
+                                    {% endif %}
+                                </span>
+                            </div>
+                            <h3>Cyclone Preparedness</h3>
+                            <p>High winds, pressure indicators, tracking cyclone cycles, and emergency supply packs.</p>
+                            <div class="module-progress">
+                                <div class="progress-bar-container">
+                                    <div class="progress-bar-fill" style="width: {{ (analytics.cyclone_progress / 4 * 100)|int }}%;"></div>
+                                </div>
+                                <span>{{ (analytics.cyclone_progress / 4 * 100)|int }}% Done</span>
+                            </div>
+                            <a href="/disasters/Cyclone" class="btn-primary start-module-btn">
+                                {% if analytics.cyclone_progress == 0 %}Start Module{% else %}Resume Module{% endif %}
+                                <i class="fa-solid fa-play"></i>
+                            </a>
+                        </div>
+
+                        <!-- Tsunami Card -->
+                        <div class="disaster-card glass-panel">
+                            <div class="disaster-header">
+                                <i class="fa-solid fa-water tsunami-icon"></i>
+                                <span class="module-status badge-level-{{ analytics.tsunami_progress }}">
+                                    {% if analytics.tsunami_progress == 0 %} Not Started
+                                    {% elif analytics.tsunami_progress == 4 %} Completed
+                                    {% else %} In Progress
+                                    {% endif %}
+                                </span>
+                            </div>
+                            <h3>Tsunami Safety</h3>
+                            <p>Ocean tide warnings, tectonic tidal waves, shore safety, and high altitude navigation.</p>
+                            <div class="module-progress">
+                                <div class="progress-bar-container">
+                                    <div class="progress-bar-fill" style="width: {{ (analytics.tsunami_progress / 4 * 100)|int }}%;"></div>
+                                </div>
+                                <span>{{ (analytics.tsunami_progress / 4 * 100)|int }}% Done</span>
+                            </div>
+                            <a href="/disasters/Tsunami" class="btn-primary start-module-btn">
+                                {% if analytics.tsunami_progress == 0 %}Start Module{% else %}Resume Module{% endif %}
+                                <i class="fa-solid fa-play"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Leaderboard & Badges Column -->
+                <div class="social-column">
+                    <!-- Achievements Badges Panel -->
+                    <div class="badge-panel glass-panel">
+                        <h2>My Achievements</h2>
+                        <div class="badges-flex">
+                            {% if 'earthquake' in badges or analytics.earthquake_progress == 4 %}
+                                <div class="badge-item active" title="Earthquake Survivor Badge">
+                                    <i class="fa-solid fa-house-crack earthquake-badge"></i>
+                                    <span>Tectonic Hero</span>
+                                </div>
+                            {% else %}
+                                <div class="badge-item locked" title="Complete Earthquake Module to Unlock">
+                                    <i class="fa-solid fa-lock"></i>
+                                    <span>Locked</span>
+                                </div>
+                            {% endif %}
+
+                            {% if 'flood' in badges or analytics.flood_progress == 4 %}
+                                <div class="badge-item active" title="Flood Expert Badge">
+                                    <i class="fa-solid fa-house-tsunami flood-badge"></i>
+                                    <span>Wave Rider</span>
+                                </div>
+                            {% else %}
+                                <div class="badge-item locked" title="Complete Flood Module to Unlock">
+                                    <i class="fa-solid fa-lock"></i>
+                                    <span>Locked</span>
+                                </div>
+                            {% endif %}
+
+                            {% if 'fire' in badges or analytics.fire_progress == 4 %}
+                                <div class="badge-item active" title="Fire Extinguisher Master Badge">
+                                    <i class="fa-solid fa-fire fire-badge"></i>
+                                    <span>Flame Tamer</span>
+                                </div>
+                            {% else %}
+                                <div class="badge-item locked" title="Complete Fire Module to Unlock">
+                                    <i class="fa-solid fa-lock"></i>
+                                    <span>Locked</span>
+                                </div>
+                            {% endif %}
+
+                            {% if 'cyclone' in badges or analytics.cyclone_progress == 4 %}
+                                <div class="badge-item active" title="Cyclone Tracker Badge">
+                                    <i class="fa-solid fa-tornado cyclone-badge"></i>
+                                    <span>Storm Tracker</span>
+                                </div>
+                            {% else %}
+                                <div class="badge-item locked" title="Complete Cyclone Module to Unlock">
+                                    <i class="fa-solid fa-lock"></i>
+                                    <span>Locked</span>
+                                </div>
+                            {% endif %}
+
+                            {% if 'tsunami' in badges or analytics.tsunami_progress == 4 %}
+                                <div class="badge-item active" title="Tsunami Rescuer Badge">
+                                    <i class="fa-solid fa-water tsunami-badge"></i>
+                                    <span>Coast Guard</span>
+                                </div>
+                            {% else %}
+                                <div class="badge-item locked" title="Complete Tsunami Module to Unlock">
+                                    <i class="fa-solid fa-lock"></i>
+                                    <span>Locked</span>
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Certificate Panel Link -->
+                        {% if analytics.preparedness_percentage >= 80 %}
+                            <div class="certificate-unlock-box">
+                                <p><i class="fa-solid fa-circle-check" style="color: var(--success);"></i> Certificate Unlocked!</p>
+                                <a href="/certificate/generate" target="_blank" class="btn-primary" style="margin-top: 10px; width: 100%; justify-content: center;">
+                                    <i class="fa-solid fa-file-pdf"></i> Download Certificate
+                                </a>
+                            </div>
+                        {% else %}
+                            <div class="certificate-unlock-box locked">
+                                <p><i class="fa-solid fa-circle-notch"></i> Certificate Locks: Reach 80% Preparedness</p>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Leaderboard Panel -->
+                    <div class="leaderboard-panel glass-panel">
+                        <h2>Top Cadets Leaderboard</h2>
+                        <div class="leaderboard-list">
+                            {% for cadet in leaderboard %}
+                                <div class="leaderboard-row {% if cadet.name == student.name %}current-user-row{% endif %}">
+                                    <span class="rank">{{ loop.index }}</span>
+                                    <img src="https://api.dicebear.com/7.x/bottts/svg?seed={{ cadet.username }}" alt="Avatar" class="cadet-avatar">
+                                    <div class="cadet-details">
+                                        <span class="cadet-name">{{ cadet.name }}</span>
+                                        <span class="cadet-grade">{{ cadet.grade }}</span>
+                                    </div>
+                                    <span class="cadet-xp">{{ cadet.xp }} XP</span>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Popup Notification Toast container -->
+    <div class="alert-notifications-toast-container" id="toastContainer"></div>
+
+    <script src="{{ url_for('static', filename='js/alert.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>

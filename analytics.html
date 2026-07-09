@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Analytics - ResqHero Academy</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/analytics.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js CDN for statistics rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="spinner"></div>
+        <div class="loading-text">Assembling Analytics Dashboard...</div>
+    </div>
+
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <i class="fa-solid fa-shield-halved"></i>
+                <h2>ResqHero</h2>
+            </div>
+            <ul class="sidebar-menu">
+                <li class="sidebar-menu-item">
+                    <a href="/dashboard"><i class="fa-solid fa-house"></i> Dashboard</a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="/chatbot"><i class="fa-solid fa-robot"></i> AI Assistant</a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="/drone"><i class="fa-solid fa-crosshairs"></i> Drone Monitor</a>
+                </li>
+                <li class="sidebar-menu-item active">
+                    <a href="/analytics"><i class="fa-solid fa-chart-line"></i> Analytics</a>
+                </li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <button class="theme-toggle-btn" id="themeToggleBtn">
+                    <i class="fa-solid fa-moon"></i> <span>Dark Mode</span>
+                </button>
+                <div class="user-profile-snippet">
+                    <img src="https://api.dicebear.com/7.x/bottts/svg?seed={{ student.username }}" alt="Avatar" class="user-avatar-small">
+                    <div class="user-info-text">
+                        <span class="user-name-snippet">{{ student.name }}</span>
+                        <span class="user-xp-snippet">{{ student.xp }} XP</span>
+                    </div>
+                </div>
+                <li class="sidebar-menu-item" style="list-style:none;">
+                    <a href="/logout" style="color: var(--danger);"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+                </li>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="main-content">
+            <header class="top-navbar" style="padding: 0; margin-bottom: 10px;">
+                <div class="welcome-msg">
+                    <h1>Performance Analytics</h1>
+                    <p>Track your academy progress, review test outcomes, and examine preparedness levels across all safety modules.</p>
+                </div>
+            </header>
+
+            <!-- Metrics widgets block -->
+            <section class="analytics-widgets-row">
+                <div class="stat-card glass-panel">
+                    <div class="stat-icon" style="background: rgba(37, 99, 235, 0.1); color: var(--primary);">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                    </div>
+                    <div class="stat-data">
+                        <h3>{{ student.name }}</h3>
+                        <p>Grade: {{ student.grade }}</p>
+                    </div>
+                </div>
+
+                <div class="stat-card glass-panel">
+                    <div class="stat-icon" style="background: rgba(16, 185, 129, 0.1); color: var(--success);">
+                        <i class="fa-solid fa-chart-pie"></i>
+                    </div>
+                    <div class="stat-data">
+                        <h3>{{ analytics.preparedness_percentage }}%</h3>
+                        <p>Preparedness Score</p>
+                    </div>
+                </div>
+
+                <div class="stat-card glass-panel">
+                    <div class="stat-icon" style="background: rgba(139, 92, 246, 0.1); color: var(--accent);">
+                        <i class="fa-solid fa-star"></i>
+                    </div>
+                    <div class="stat-data">
+                        <h3>{{ student.xp }} XP</h3>
+                        <p>Total Experience Points</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Charts Panels Grid -->
+            <div class="analytics-charts-grid">
+                <!-- Line Chart: Core Academy progress over modules -->
+                <div class="chart-card glass-panel">
+                    <h3>Disaster Progress Timeline</h3>
+                    <div class="canvas-wrapper">
+                        <canvas id="progressLineChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Pie Chart: preparedness weights per disaster -->
+                <div class="chart-card glass-panel">
+                    <h3>Preparedness Distribution</h3>
+                    <div class="canvas-wrapper" style="max-height: 250px; display: flex; justify-content: center;">
+                        <canvas id="preparednessPieChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Bar Chart: Quiz Scores comparison vs Simulation Scores -->
+                <div class="chart-card glass-panel full-width-chart">
+                    <h3>Quiz Scores vs Simulation Levels Comparison</h3>
+                    <div class="canvas-wrapper">
+                        <canvas id="compareBarChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Inject data for Chart.js rendering -->
+    <script>
+        const studentProgressData = {
+            earthquake: {{ analytics.earthquake_progress }},
+            flood: {{ analytics.flood_progress }},
+            fire: {{ analytics.fire_progress }},
+            cyclone: {{ analytics.cyclone_progress }},
+            tsunami: {{ analytics.tsunami_progress }}
+        };
+        const simulationScoresData = {
+            value: {{ analytics.simulation_score }}
+        };
+        const rawQuizResults = {{ quiz_results_json|safe }};
+    </script>
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/analytics.js') }}"></script>
+</body>
+</html>

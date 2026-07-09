@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Disaster Simulation - {{ disaster.name }} Safety</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .simulation-container {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+        }
+
+        .siren-panel {
+            background: rgba(239, 68, 68, 0.1) !important;
+            border: 1px solid rgba(239, 68, 68, 0.3) !important;
+            padding: 20px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+        }
+
+        .siren-active {
+            animation: red-pulse 1s infinite alternate;
+        }
+
+        @keyframes red-pulse {
+            from { box-shadow: 0 0 10px rgba(239, 68, 68, 0.2); }
+            to { box-shadow: 0 0 25px rgba(239, 68, 68, 0.6); }
+        }
+
+        .siren-light {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #ef4444;
+            display: inline-block;
+            box-shadow: 0 0 10px #ef4444;
+        }
+
+        .siren-light.flashing {
+            animation: flashLight 0.5s infinite alternate;
+        }
+
+        @keyframes flashLight {
+            0% { opacity: 0.3; transform: scale(0.9); }
+            100% { opacity: 1; transform: scale(1.1); }
+        }
+
+        .sim-game-card {
+            padding: 40px;
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        .sim-question-area {
+            margin-bottom: 30px;
+        }
+
+        .sim-question-area h2 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: var(--text-primary);
+        }
+
+        .sim-question-area p {
+            font-size: 16px;
+            line-height: 1.6;
+            color: var(--text-secondary);
+        }
+
+        .sim-options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .sim-option-btn {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 16px 20px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-primary);
+            cursor: pointer;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: all 0.2s ease;
+        }
+
+        .sim-option-btn:hover {
+            background: rgba(37, 99, 235, 0.08);
+            border-color: var(--primary);
+            transform: translateX(5px);
+        }
+
+        .sim-option-btn.correct {
+            background: rgba(16, 185, 129, 0.15) !important;
+            border-color: var(--success) !important;
+            color: var(--success) !important;
+        }
+
+        .sim-option-btn.wrong {
+            background: rgba(239, 68, 68, 0.15) !important;
+            border-color: var(--danger) !important;
+            color: var(--danger) !important;
+        }
+
+        /* Sidebar Stats */
+        .sidebar-metrics {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .metric-widget {
+            padding: 20px;
+            border-radius: 16px;
+            text-align: center;
+        }
+
+        .timer-circle {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--danger);
+            margin: 10px 0;
+            animation: pulse-timer 1s infinite alternate;
+        }
+
+        @keyframes pulse-timer {
+            from { transform: scale(1); }
+            to { transform: scale(1.05); }
+        }
+
+        .xp-score-board {
+            font-size: 36px;
+            font-weight: 800;
+            color: var(--success);
+        }
+
+        /* Overlay modal for finished state */
+        .finished-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--card-bg);
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            z-index: 10;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .finished-overlay h2 {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--success);
+        }
+
+        .finished-overlay p {
+            color: var(--text-secondary);
+            font-size: 15px;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <i class="fa-solid fa-shield-halved"></i>
+                <h2>ResqHero</h2>
+            </div>
+            <ul class="sidebar-menu">
+                <li class="sidebar-menu-item">
+                    <a href="/dashboard"><i class="fa-solid fa-house"></i> Dashboard</a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="/chatbot"><i class="fa-solid fa-robot"></i> AI Assistant</a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="/drone"><i class="fa-solid fa-crosshairs"></i> Drone Monitor</a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="/analytics"><i class="fa-solid fa-chart-line"></i> Analytics</a>
+                </li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <button class="theme-toggle-btn" id="themeToggleBtn">
+                    <i class="fa-solid fa-moon"></i> <span>Dark Mode</span>
+                </button>
+                <div class="user-profile-snippet">
+                    <img src="https://api.dicebear.com/7.x/bottts/svg?seed={{ student.username }}" alt="Avatar" class="user-avatar-small">
+                    <div class="user-info-text">
+                        <span class="user-name-snippet">{{ student.name }}</span>
+                        <span class="user-xp-snippet">{{ student.xp }} XP</span>
+                    </div>
+                </div>
+                <li class="sidebar-menu-item" style="list-style:none;">
+                    <a href="/logout" style="color: var(--danger);"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+                </li>
+            </div>
+        </aside>
+
+        <!-- Main Area -->
+        <main class="main-content">
+            <!-- Learning Model Navigation Tabs -->
+            <div class="e-model-tabs">
+                <div class="e-tab" onclick="location.href='/disasters/{{ disaster_key }}/exploration'">1. Exploration</div>
+                <div class="e-tab" onclick="location.href='/disasters/{{ disaster_key }}/development'">2. Concept Development</div>
+                <div class="e-tab active">3. Application (Simulation)</div>
+                <div class="e-tab" onclick="location.href='/disasters/{{ disaster_key }}/quiz'">4. Quiz Assessment</div>
+            </div>
+
+            <!-- Siren Alert Banner -->
+            <div class="siren-panel siren-active" id="sirenPanel">
+                <div style="display: flex; align-items: center; gap: 16px;">
+                    <span class="siren-light flashing"></span>
+                    <div>
+                        <h4 style="font-weight: 700; color: var(--danger); font-size: 15px;">EMERGENCY ALARM ACTIVATED</h4>
+                        <p style="font-size: 13px; color: var(--text-secondary);">Decide instantly on correct disaster mitigation actions.</p>
+                    </div>
+                </div>
+                <button class="btn-secondary" id="sirenMuteBtn" style="padding: 8px 16px; font-size: 13px;">
+                    <i class="fa-solid fa-volume-xmark"></i> Mute Alarm
+                </button>
+            </div>
+
+            <div class="simulation-container">
+                <!-- Game Board Card -->
+                <div class="glass-panel sim-game-card" id="simGameBoard">
+                    <!-- Steps Progress Bar -->
+                    <div class="module-progress" style="margin-bottom: 24px;">
+                        <div class="progress-bar-container">
+                            <div class="progress-bar-fill" id="simProgressFill" style="width: 33%;"></div>
+                        </div>
+                        <span id="simProgressText">Scenario 1 of 3</span>
+                    </div>
+
+                    <!-- Question Prompt Area -->
+                    <div class="sim-question-area">
+                        <h2 id="simSceneTitle">Loading Scenario...</h2>
+                        <p id="simSceneText">Analyzing environmental variables...</p>
+                    </div>
+
+                    <!-- Choices Buttons List -->
+                    <div class="sim-options-list" id="simOptionsContainer">
+                        <!-- Rendered by JS -->
+                    </div>
+
+                    <!-- Finished Completion Overlay Screen -->
+                    <div class="finished-overlay hidden" id="finishedOverlay">
+                        <i class="fa-solid fa-circle-check" style="font-size: 64px; color: var(--success);"></i>
+                        <h2>Simulation Accomplished!</h2>
+                        <p>Excellent response timings. You made correct emergency decisions and protected civilians.</p>
+                        <div class="xp-score-board" id="finalXPBoard">+150 XP</div>
+                        <div style="display: flex; gap: 12px; margin-top: 10px;">
+                            <button class="btn-secondary" onclick="location.reload()"><i class="fa-solid fa-arrows-rotate"></i> Retry Simulation</button>
+                            <button class="btn-primary" onclick="updateAndNavigate()"><i class="fa-solid fa-arrow-right"></i> Advance to Quiz</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sidebar Metrics Panels -->
+                <div class="sidebar-metrics">
+                    <!-- Countdown Timer -->
+                    <div class="glass-panel metric-widget" style="border-color: rgba(239, 68, 68, 0.2);">
+                        <i class="fa-solid fa-clock" style="font-size: 24px; color: var(--danger);"></i>
+                        <p style="font-size: 13px; font-weight: 600; color: var(--text-light); margin-top: 8px;">TIME REMAINING</p>
+                        <div class="timer-circle" id="simTimer">15s</div>
+                    </div>
+
+                    <!-- Realtime Score -->
+                    <div class="glass-panel metric-widget" style="border-color: rgba(16, 185, 129, 0.2);">
+                        <i class="fa-solid fa-trophy" style="font-size: 24px; color: var(--success);"></i>
+                        <p style="font-size: 13px; font-weight: 600; color: var(--text-light); margin-top: 8px;">CURRENT SCORE</p>
+                        <div class="xp-score-board" id="simScoreBoard">100</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Inject data for Simulation JS -->
+    <script>
+        const disasterScenarios = {{ disaster.scenarios_json|safe }};
+        function updateAndNavigate() {
+            fetch('/api/update_progress', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ disaster: "{{ disaster_key }}", progress: 3 })
+            }).then(() => {
+                location.href = "/disasters/{{ disaster_key }}/quiz";
+            });
+        }
+    </script>
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/simulation.js') }}"></script>
+</body>
+</html>

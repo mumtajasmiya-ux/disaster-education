@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Disaster Safety Modules - ResqHero Academy</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .disasters-hero-banner {
+            padding: 40px;
+            background: var(--primary-gradient);
+            color: #ffffff;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+        .disasters-hero-banner h2 {
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+        .disasters-hero-banner p {
+            font-size: 16px;
+            color: #e2e8f0;
+            max-width: 600px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="spinner"></div>
+        <div class="loading-text">Loading Safety Modules...</div>
+    </div>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <i class="fa-solid fa-shield-halved"></i>
+                <h2>ResqHero</h2>
+            </div>
+            <ul class="sidebar-menu">
+                <li class="sidebar-menu-item">
+                    <a href="/dashboard"><i class="fa-solid fa-house"></i> Dashboard</a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="/chatbot"><i class="fa-solid fa-robot"></i> AI Assistant</a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="/drone"><i class="fa-solid fa-crosshairs"></i> Drone Monitor</a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="/analytics"><i class="fa-solid fa-chart-line"></i> Analytics</a>
+                </li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <button class="theme-toggle-btn" id="themeToggleBtn">
+                    <i class="fa-solid fa-moon"></i> <span>Dark Mode</span>
+                </button>
+                <div class="user-profile-snippet">
+                    <img src="https://api.dicebear.com/7.x/bottts/svg?seed={{ student.username }}" alt="Avatar" class="user-avatar-small">
+                    <div class="user-info-text">
+                        <span class="user-name-snippet">{{ student.name }}</span>
+                        <span class="user-xp-snippet">{{ student.xp }} XP</span>
+                    </div>
+                </div>
+                <li class="sidebar-menu-item" style="list-style:none;">
+                    <a href="/logout" style="color: var(--danger);"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+                </li>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="main-content">
+            <div class="disasters-hero-banner">
+                <h2>Disaster Training Academy</h2>
+                <p>Complete all 5 core modules to unlock your Preparedness Certificate. Follow the 3E learning stages: Explore, Develop, and Apply.</p>
+            </div>
+
+            <h2 class="section-title">All Disaster Modules</h2>
+            
+            <div class="disaster-modules-grid" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));">
+                <!-- Earthquake Card -->
+                <div class="disaster-card glass-panel">
+                    <div class="disaster-header">
+                        <i class="fa-solid fa-house-crack earthquake-icon"></i>
+                        <span class="module-status badge-level-{{ analytics.earthquake_progress }}">
+                            {% if analytics.earthquake_progress == 0 %} Not Started
+                            {% elif analytics.earthquake_progress == 4 %} Completed
+                            {% else %} In Progress
+                            {% endif %}
+                        </span>
+                    </div>
+                    <h3>Earthquake Safety</h3>
+                    <p>Understand tectonic lines plates, Richter scales metrics, and practice Drop, Cover, and Hold on response procedures.</p>
+                    <div class="module-progress">
+                        <div class="progress-bar-container">
+                            <div class="progress-bar-fill" style="width: {{ (analytics.earthquake_progress / 4 * 100)|int }}%;"></div>
+                        </div>
+                        <span>{{ (analytics.earthquake_progress / 4 * 100)|int }}% Complete</span>
+                    </div>
+                    <a href="/disasters/Earthquake" class="btn-primary start-module-btn">
+                        Start Module <i class="fa-solid fa-play"></i>
+                    </a>
+                </div>
+
+                <!-- Flood Card -->
+                <div class="disaster-card glass-panel">
+                    <div class="disaster-header">
+                        <i class="fa-solid fa-house-tsunami flood-icon"></i>
+                        <span class="module-status badge-level-{{ analytics.flood_progress }}">
+                            {% if analytics.flood_progress == 0 %} Not Started
+                            {% elif analytics.flood_progress == 4 %} Completed
+                            {% else %} In Progress
+                            {% endif %}
+                        </span>
+                    </div>
+                    <h3>Flood Preparedness</h3>
+                    <p>Recognize flash flooding indices, map routes to high ground safety, and learn post-flood sanitation rules.</p>
+                    <div class="module-progress">
+                        <div class="progress-bar-container">
+                            <div class="progress-bar-fill" style="width: {{ (analytics.flood_progress / 4 * 100)|int }}%;"></div>
+                        </div>
+                        <span>{{ (analytics.flood_progress / 4 * 100)|int }}% Complete</span>
+                    </div>
+                    <a href="/disasters/Flood" class="btn-primary start-module-btn">
+                        Start Module <i class="fa-solid fa-play"></i>
+                    </a>
+                </div>
+
+                <!-- Fire Card -->
+                <div class="disaster-card glass-panel">
+                    <div class="disaster-header">
+                        <i class="fa-solid fa-fire fire-icon"></i>
+                        <span class="module-status badge-level-{{ analytics.fire_progress }}">
+                            {% if analytics.fire_progress == 0 %} Not Started
+                            {% elif analytics.fire_progress == 4 %} Completed
+                            {% else %} In Progress
+                            {% endif %}
+                        </span>
+                    </div>
+                    <h3>Fire Accident Response</h3>
+                    <p>Learn the fire triangle components, crawling low under smoke vents, and how to utilize extinguishers safely.</p>
+                    <div class="module-progress">
+                        <div class="progress-bar-container">
+                            <div class="progress-bar-fill" style="width: {{ (analytics.fire_progress / 4 * 100)|int }}%;"></div>
+                        </div>
+                        <span>{{ (analytics.fire_progress / 4 * 100)|int }}% Complete</span>
+                    </div>
+                    <a href="/disasters/Fire" class="btn-primary start-module-btn">
+                        Start Module <i class="fa-solid fa-play"></i>
+                    </a>
+                </div>
+
+                <!-- Cyclone Card -->
+                <div class="disaster-card glass-panel">
+                    <div class="disaster-header">
+                        <i class="fa-solid fa-tornado cyclone-icon"></i>
+                        <span class="module-status badge-level-{{ analytics.cyclone_progress }}">
+                            {% if analytics.cyclone_progress == 0 %} Not Started
+                            {% elif analytics.cyclone_progress == 4 %} Completed
+                            {% else %} In Progress
+                            {% endif %}
+                        </span>
+                    </div>
+                    <h3>Cyclone Preparedness</h3>
+                    <p>Study warm ocean low pressure vortexes, secure loose items, and navigate the storm eyewall safety zones.</p>
+                    <div class="module-progress">
+                        <div class="progress-bar-container">
+                            <div class="progress-bar-fill" style="width: {{ (analytics.cyclone_progress / 4 * 100)|int }}%;"></div>
+                        </div>
+                        <span>{{ (analytics.cyclone_progress / 4 * 100)|int }}% Complete</span>
+                    </div>
+                    <a href="/disasters/Cyclone" class="btn-primary start-module-btn">
+                        Start Module <i class="fa-solid fa-play"></i>
+                    </a>
+                </div>
+
+                <!-- Tsunami Card -->
+                <div class="disaster-card glass-panel">
+                    <div class="disaster-header">
+                        <i class="fa-solid fa-water tsunami-icon"></i>
+                        <span class="module-status badge-level-{{ analytics.tsunami_progress }}">
+                            {% if analytics.tsunami_progress == 0 %} Not Started
+                            {% elif analytics.tsunami_progress == 4 %} Completed
+                            {% else %} In Progress
+                            {% endif %}
+                        </span>
+                    </div>
+                    <h3>Tsunami Safety</h3>
+                    <p>Understand tectonic wave displacements, spot beach tidal ocean drawbacks, and reach high elevation points.</p>
+                    <div class="module-progress">
+                        <div class="progress-bar-container">
+                            <div class="progress-bar-fill" style="width: {{ (analytics.tsunami_progress / 4 * 100)|int }}%;"></div>
+                        </div>
+                        <span>{{ (analytics.tsunami_progress / 4 * 100)|int }}% Complete</span>
+                    </div>
+                    <a href="/disasters/Tsunami" class="btn-primary start-module-btn">
+                        Start Module <i class="fa-solid fa-play"></i>
+                    </a>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>
